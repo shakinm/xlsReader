@@ -59,9 +59,14 @@ func (r *LabelBIFF8) GetString() string {
 		name := helpers.BytesToUints16(r.rgb[:])
 		runes := utf16.Decode(name)
 		return string(runes)
-	} else {
-		return string(decodeWindows1251(r.rgb[:]))
 	}
+
+	// Compressed BIFF8 strings omit the zero high byte of each UTF-16 code unit.
+	chars := make([]rune, len(r.rgb))
+	for i, b := range r.rgb {
+		chars[i] = rune(b)
+	}
+	return string(chars)
 }
 
 func (r *LabelBIFF8) GetFloat64() (fl float64) {
